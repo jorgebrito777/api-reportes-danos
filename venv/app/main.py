@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from app.models import DamageReport, DamageUpdate
 from app.database import damage_reports
 
@@ -18,10 +18,18 @@ def health():
     }
 
 @app.get("/damages")
-def get_damages():
+def get_damages(estado: str | None = Query(default=None)):
+    if estado is None:
+        return {
+            "total": len(damage_reports),
+            "data": damage_reports
+        }
+
+    filtrados = [r for r in damage_reports if r["estado"].lower() == estado.lower()]
+
     return {
-        "total": len(damage_reports),
-        "data": damage_reports
+        "total": len(filtrados),
+        "data": filtrados
     }
 
 @app.get("/damages/{damage_id}")
